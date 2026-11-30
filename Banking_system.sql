@@ -668,3 +668,99 @@ select * from customers where firstname like "a%";
 select * from customers where firstname like "_a%";
 select * from customers where firstname like "%EE%";
 select * from customers where firstname like "%a_";
+
+-- VIews
+use banking_system;
+select customerid, firstname, lastname from customers;
+
+create view customer_details as 
+select customerid, concat(firstname, " ", lastname) as full_name, email, phone
+from customers;
+select * from customer_details;
+
+-- customer-accounts-view
+
+create view customer_accounts as 
+select c.customerid,concat(firstname, " " ,lastname)as full_name,c.email,
+a.accountid, a.accounttype,a.balance
+from customers c join 
+accounts a 
+on c.customerid = a.customerid;
+
+select * from customer_accounts;
+
+select * from customer_accounts where balance >30000;
+
+-- view customer account summary
+
+create view customer_account_summary as 
+select c.customerid, concat(coalesce(c.firstname,"")," ",coalesce(c.lastname,"")) as customer_name,
+count(a.accountid) as total_accounts , 
+coalesce(sum(a.balance),0) as total_balance,
+coalesce(round(avg(a.balance),2),0) as average_balance 
+from customers as c 
+left join accounts as a 
+on a.customerid= c.customerid
+group by c.customerid, c.firstname, c.lastname;
+
+select * from customer_account_summary;
+
+-- customers with total_balance greater than 50000
+
+select * from customer_account_summary where total_balance > 50000;
+
+-- high valued csutomers
+
+select * from customer_account_summary 
+order by total_balance desc;
+
+-- top 3 cusotmer
+
+select * from customer_account_summary 
+order by total_balance desc limit 3;
+
+-- transcation_summary
+
+create view transaction_summary as 
+select transactiontype, count(transactionid) as total_transactions, coalesce(sum(amount),0) as total_amount,
+coalesce(avg(amount),0) as average_amount ,
+coalesce(max(amount),0)as maximum_amount,
+coalesce(min(amount),0) as minimum_amount
+from transactions
+group by transactiontype;
+
+select * from transaction_summary;
+
+-- branch preformance
+
+create view branch_performance as
+select b.branchid, b.branchname,
+count(a.accountid) as total_accounts,
+coalesce(sum(a.balance),0) as total_balance,
+round(coalesce(avg(a.balance),2),0) as average_balance
+from branches b 
+left join accounts a 
+on b.branchid = a.branchid
+group by b.branchid,b.branchname;
+
+select * from branch_performance;
+
+use banking_system;
+select * from loans;
+-- loan analysis
+
+create view loan_analysis as 
+select c.customerid, 
+concat(coalesce(c.firstname,"")," ",coalesce(c.lastname,"")) as customer_name,
+count(l.loanid) as total_loans,
+coalesce(sum(l.loanamount),0) as total_loan_amount,
+coalesce(round(avg(l.loanamount),2),0) as average_loan_amount,
+coalesce(avg(l.intrestrate),0) as average_interest_rate
+from customers c 
+join loans l 
+on c.customerid = l.customerid
+group by c.customerid,c.firstname,c.lastname;
+
+
+select * from loan_analysis;
+
