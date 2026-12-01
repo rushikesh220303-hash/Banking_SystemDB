@@ -764,3 +764,92 @@ group by c.customerid,c.firstname,c.lastname;
 
 select * from loan_analysis;
 
+-- subqueries
+
+select avg(balance) from accounts;
+
+-- above average accounts
+
+select * from accounts where balance > (select avg(balance) from accounts);
+
+select * from customers where customerid in (select customerid
+from accounts 
+where balance > (select avg(balance) from accounts));
+
+-- account with maximum balance
+
+select * from accounts where
+balance = (select max(balance) from accounts);
+
+select * from branches 
+where branchid = (select brachid from accounts 
+where balance = (select max(balance) from accounts));
+
+select * from customers 
+where customerid in (select customerid from accounts);
+
+-- below average accounts;
+select * from accounts where balance < (select avg(balance) from accounts);
+
+-- customers who have loans
+
+select * from customers
+where customerid in (select customerid from loans);
+
+-- customers who does not have loans
+
+select * from customers 
+where customerid not in (select customerid from loans);
+
+-- customers with more than one loans
+
+select * from customers 
+where customerid in (select customerid from loans group by customerid having count(loanid)>1);
+
+-- loans with above average loan amount
+select * from loans;
+select * from loans
+where loanamount > (select avg(loanamount) from loans);
+
+select avg(loanamount) from loans;
+
+-- loans with above average interest rates
+
+select * from loans 
+where loanamount>(select avg(loanamount) from loans);
+
+select * from loans 
+where intrestrate >(select avg(intrestrate ) from loans);
+
+-- accounts belonging to customers with loans
+
+select * from accounts 
+where customerid in (select customerid from loans);
+-- accounts who has greater than the average balancce of accounts of account of the same customer
+
+select a.customerid, a.accountid	, a.balance
+from accounts a 
+where balance > (select avg(a1.balance)from accounts a1
+where a.customerid = a1.customerid);
+
+-- customers with atleast one accounts
+
+select c.customerid, c.firstname,c.lastname from customers as c 
+where exists (select 1 
+from accounts as a 
+where a.customerid = c.customerid)
+;
+-- customers with atleast ine accounts and accounts
+
+select c.customerid, c.firstname, c.lastname
+from customers as c 
+where exists (select 1 from accounts as a 
+where a.customerid = c.customerid)
+and exists (select 1 
+from loans as l 
+where l.customerid= c.customerid);
+
+-- customers total balance is above customer balance 
+
+select * from customer_account_summary where
+total_balance > (select avg(total_balance) from  customer_account_summary);
